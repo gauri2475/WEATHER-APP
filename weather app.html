@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+      color: #1a1a1a;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 580px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: #1a1a1a;
+    }
+
+    h1 span {
+      color: #4f8ef7;
+    }
+
+    /* Search Row */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .search-row input {
+      flex: 1;
+      min-width: 180px;
+      padding: 11px 14px;
+      border: 1px solid #dde3ec;
+      border-radius: 10px;
+      background: #fff;
+      color: #1a1a1a;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-row input:focus {
+      border-color: #4f8ef7;
+      box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.15);
+    }
+
+    .unit-toggle {
+      display: flex;
+      border: 1px solid #dde3ec;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .unit-btn {
+      padding: 0 14px;
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: #777;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .unit-btn.active {
+      background: #4f8ef7;
+      color: #fff;
+    }
+
+    .search-btn {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #4f8ef7;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .search-btn:hover {
+      background: #3a7ae8;
+    }
+
+    .search-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Error */
+    .error {
+      color: #c0392b;
+      font-size: 14px;
+      margin-bottom: 1rem;
+      padding: 10px 14px;
+      border: 1px solid #f5c6cb;
+      border-radius: 10px;
+      background: #fff5f5;
+    }
+
+    /* Main Card */
+    .main-card {
+      background: #fff;
+      border: 1px solid #e4eaf2;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.25rem;
+    }
+
+    .city-name {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .country {
+      font-size: 14px;
+      color: #888;
+      margin-left: 6px;
+    }
+
+    .date-line {
+      font-size: 13px;
+      color: #aaa;
+      margin-top: 2px;
+      margin-bottom: 1.25rem;
+    }
+
+    .temp-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 0.5rem;
+    }
+
+    .temp-big {
+      font-size: 58px;
+      font-weight: 600;
+      color: #1a1a1a;
+      line-height: 1;
+    }
+
+    .weather-icon {
+      font-size: 50px;
+      line-height: 1;
+    }
+
+    .description {
+      font-size: 16px;
+      color: #555;
+      text-transform: capitalize;
+      margin-bottom: 0.4rem;
+    }
+
+    .feels {
+      font-size: 13px;
+      color: #aaa;
+      margin-bottom: 1.25rem;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #f0f0f0;
+      margin: 1rem 0;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: #f7f9fc;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    /* Forecast */
+    .section-label {
+      font-size: 12px;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .forecast-card {
+      background: #fff;
+      border: 1px solid #e4eaf2;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    }
+
+    .fc-day {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .fc-icon {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .fc-hi {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .fc-lo {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: #e8edf4;
+      border-radius: 10px;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .loading-state {
+      padding: 2rem 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 420px) {
+      .forecast-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <h1>⛅ <span>Weather</span> App</h1>
+
+    <div class="search-row">
+      <input type="text" id="city-input" placeholder="Search city — e.g. Delhi, London, Tokyo..." />
+      <div class="unit-toggle">
+        <button class="unit-btn active" id="btn-c" onclick="setUnit('C')">°C</button>
+        <button class="unit-btn" id="btn-f" onclick="setUnit('F')">°F</button>
+      </div>
+      <button class="search-btn" onclick="search()">
+        <i class="ti ti-search"></i> Search
+      </button>
+    </div>
+
+    <div id="error-box" style="display:none;"></div>
+    <div id="weather-out"></div>
+  </div>
+
+  <script>
+    const API_KEY = 'd0cbeffa617c85d011c9194cb55270ae';
+
+    let unit = 'C';
+    let lastData = null;
+
+    function setUnit(u) {
+      unit = u;
+      document.getElementById('btn-c').className = 'unit-btn' + (u === 'C' ? ' active' : '');
+      document.getElementById('btn-f').className = 'unit-btn' + (u === 'F' ? ' active' : '');
+      if (lastData) renderWeather(lastData.current, lastData.forecast);
+    }
+
+    function toTemp(kelvin) {
+      const celsius = kelvin - 273.15;
+      if (unit === 'C') return Math.round(celsius) + '°C';
+      return Math.round(celsius * 9 / 5 + 32) + '°F';
+    }
+
+    function toSpeed(ms) {
+      return unit === 'C'
+        ? Math.round(ms * 3.6) + ' km/h'
+        : Math.round(ms * 2.237) + ' mph';
+    }
+
+    function weatherIcon(id) {
+      if (id >= 200 && id < 300) return '⛈️';
+      if (id >= 300 && id < 400) return '🌦️';
+      if (id >= 500 && id < 600) return '🌧️';
+      if (id >= 600 && id < 700) return '❄️';
+      if (id >= 700 && id < 800) return '🌫️';
+      if (id === 800) return '☀️';
+      if (id === 801) return '🌤️';
+      if (id === 802) return '⛅';
+      return '☁️';
+    }
+
+    function dayName(ts, tz) {
+      const d = new Date((ts + tz) * 1000);
+      return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()];
+    }
+
+    function renderWeather(current, forecast) {
+      const date = new Date().toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric'
+      });
+
+      // Pick one entry per day from forecast (every 8th = ~24hr apart)
+      const dailyForecast = forecast.list.filter((_, i) => i % 8 === 4).slice(0, 5);
+
+      document.getElementById('weather-out').innerHTML = `
+        <div class="main-card">
+          <div class="top-row">
+            <div>
+              <div>
+                <span class="city-name">${current.name}</span>
+                <span class="country">${current.sys.country}</span>
+              </div>
+              <div class="date-line">${date}</div>
+            </div>
+          </div>
+
+          <div class="temp-row">
+            <div class="temp-big">${toTemp(current.main.temp)}</div>
+            <div class="weather-icon">${weatherIcon(current.weather[0].id)}</div>
+          </div>
+
+          <div class="description">${current.weather[0].description}</div>
+          <div class="feels">
+            Feels like ${toTemp(current.main.feels_like)}
+            &nbsp;·&nbsp; High ${toTemp(current.main.temp_max)}
+            &nbsp;·&nbsp; Low ${toTemp(current.main.temp_min)}
+          </div>
+
+          <hr class="divider" />
+
+          <div class="stats-grid">
+            <div class="stat">
+              <div class="stat-label">💧 Humidity</div>
+              <div class="stat-value">${current.main.humidity}%</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">💨 Wind</div>
+              <div class="stat-value">${toSpeed(current.wind.speed)}</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">👁️ Visibility</div>
+              <div class="stat-value">
+                ${current.visibility ? (current.visibility / 1000).toFixed(1) + ' km' : '—'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">5-day forecast</div>
+        <div class="forecast-grid">
+          ${dailyForecast.map(day => `
+            <div class="forecast-card">
+              <div class="fc-day">${dayName(day.dt, current.timezone)}</div>
+              <div class="fc-icon">${weatherIcon(day.weather[0].id)}</div>
+              <div class="fc-hi">${toTemp(day.main.temp_max)}</div>
+              <div class="fc-lo">${toTemp(day.main.temp_min)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function showError(msg) {
+      const eb = document.getElementById('error-box');
+      eb.style.display = 'block';
+      eb.className = 'error';
+      eb.textContent = msg;
+    }
+
+    function clearError() {
+      document.getElementById('error-box').style.display = 'none';
+    }
+
+    async function search() {
+      const city = document.getElementById('city-input').value.trim();
+      if (!city) return;
+
+      clearError();
+
+      // Show loading skeleton
+      document.getElementById('weather-out').innerHTML = `
+        <div class="loading-state">
+          <div class="skeleton" style="width:40%;height:22px;margin-bottom:16px;"></div>
+          <div class="skeleton" style="width:25%;height:58px;margin-bottom:12px;"></div>
+          <div class="skeleton" style="width:60%;height:14px;"></div>
+        </div>
+      `;
+
+      try {
+        const [currentRes, forecastRes] = await Promise.all([
+          fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${API_KEY}`),
+          fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(city)}&appid=${API_KEY}`)
+        ]);
+
+        if (!currentRes.ok) {
+          document.getElementById('weather-out').innerHTML = '';
+          if (currentRes.status === 404) {
+            showError(`City "${city}" not found. Try a different spelling or add the country, e.g. "Paris, FR".`);
+          } else {
+            showError('Something went wrong. Please try again.');
+          }
+          return;
+        }
+
+        const [current, forecast] = await Promise.all([
+          currentRes.json(),
+          forecastRes.json()
+        ]);
+
+        lastData = { current, forecast };
+        renderWeather(current, forecast);
+
+      } catch (err) {
+        document.getElementById('weather-out').innerHTML = '';
+        showError('Network error — check your connection and try again.');
+      }
+    }
+
+    // Allow pressing Enter to search
+    document.getElementById('city-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') search();
+    });
+  </script>
+
+</body>
+</html>
